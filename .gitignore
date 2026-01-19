@@ -1,0 +1,14 @@
+# clasp credentials and config
+.clasp.json
+.clasprc.json
+
+# Dependencies
+node_modules/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

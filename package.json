@@ -1,0 +1,23 @@
+{
+  "name": "nhk-calendar-sync",
+  "version": "1.0.0",
+  "description": "NHK番組情報を取得してGoogleカレンダーに自動で追加するGASアプリケーション",
+  "scripts": {
+    "push": "clasp push",
+    "pull": "clasp pull",
+    "open": "clasp open",
+    "deploy": "clasp deploy",
+    "logs": "clasp logs"
+  },
+  "keywords": [
+    "google-apps-script",
+    "nhk",
+    "calendar",
+    "automation"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@google/clasp": "^2.5.0"
+  }
+}
