@@ -237,30 +237,3 @@ function main() {
       addCalendarEvents(programs);
     });
 }
-
-/**
- * ========== Scripts below are deprecated ==========
- */
-
-/**
- * [DEPRECATED] APIから番組情報を取得し、未登録のものを抽出
- */
-function fetchNewEvents(config) {
-  const response = UrlFetchApp.fetch(config['url']);
-  const events = JSON.parse(response.getContentText());
-
-  const sheet = getSheetByConfig(config);
-  const registeredEventIds = getData(sheet).map((row) => row.id);
-  return events.result
-    // aboutキーが存在し、未登録の番組を抽出
-    .filter((event) => 'about' in event && registeredEventIds.indexOf(event.id) === -1)
-    .map((event) => ({
-      // カラム名に対応する値をセット
-      id: event.id,
-      name: event.name,
-      startDate: event.startDate,
-      endDate: event.endDate,
-      description: event.description,
-      url: event.about.canonical
-    }));
-}
