@@ -145,7 +145,7 @@ function getFormattedDate(daysToAdd) {
 
 /**
  * 翌日から5日後までの番組情報一覧をAPIから取得する
- * 
+ *
  * @return {array} 番組情報
  */
 function getProgramList() {
@@ -155,7 +155,7 @@ function getProgramList() {
   for (let i = 1; i <= 5; i++) {
     const formattedDate = getFormattedDate(i);
     Logger.log(`Fetching program list of day: ${formattedDate}`);
-    const url = `${config['url']}/list/${config['area']}/tv/${formattedDate}.json?key=${config['apikey']}`;
+    const url = `${config['url']}?service=${config['service']}&area=${config['area']}&date=${formattedDate}&key=${config['apikey']}`;
     Logger.log(`URL: ${url}`);
     const response = UrlFetchApp.fetch(url);
     programData.push(JSON.parse(response.getContentText()));
@@ -166,7 +166,7 @@ function getProgramList() {
 
 /**
  * 未登録の番組情報を抽出する
- * 
+ *
  * @return {array} 番組情報
  */
 function getNewPrograms() {
@@ -175,12 +175,12 @@ function getNewPrograms() {
   return getConfig().map((config) => {
     // 番組名でフィルタリングする
     const programs = programList.map((programsOfDate) => {
-      return Object.entries(programsOfDate['list'])
-        .map((programsOfService) => {
-          const programs = programsOfService[1];
+      return Object.entries(programsOfDate)
+        .map(([, serviceData]) => {
+          const programs = serviceData['publication'] || [];
           const filteredPrograms = programs
             .filter((program) => {
-              const title = program['title'];
+              const title = program['name'];
               const matched = title.indexOf(config['番組名マッチキー']) !== -1;
               if (!matched) {
                 return false;
@@ -192,15 +192,7 @@ function getNewPrograms() {
               }
               // タイトルに含まれる除外キーが1つでもあればfalseを返す
               return !excludeKeys.some((key) => title.indexOf(key) !== -1);
-            })
-            .map((program) => ({
-              ...program,
-              "custom_id": [
-                program['service']['id'],
-                program['area']['id'],
-                program['id']
-              ].join('-')
-            }));
+            });
           return filteredPrograms;
         })
         .filter((item) => item.length > 0)
@@ -214,16 +206,14 @@ function getNewPrograms() {
     const registeredEventIds = getData(sheet).map((row) => row.id);
     return programs
       // 未登録の番組を抽出する
-      .filter((program) => registeredEventIds.indexOf(program['custom_id']) === -1)
+      .filter((program) => registeredEventIds.indexOf(program['id']) === -1)
       .map((program) => ({
-        // カラム名に対応する値をセット
-        id: program['custom_id'],
-        name: program['title'],
-        startDate: program['start_time'],
-        endDate: program['end_time'],
-        description: program['content'],
-        // 番組URLを取得するためには別APIを呼ぶ必要があるが、今のところなくてもよいので空文字に設定
-        url: '',
+        id: program['id'],
+        name: program['name'],
+        startDate: program['startDate'],
+        endDate: program['endDate'],
+        description: program['description'],
+        url: program['about']?.['canonical'] || '',
         // データ保存先のシート名を設定（ちょっとつらい実装）
         sheetName: config['シート名']
       }));
